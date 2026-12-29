@@ -1,12 +1,14 @@
 import os
 import secrets
+from typing import Annotated
 
 import httpx
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.security import APIKeyHeader
+from pydantic import BaseModel, StringConstraints
 
-from app import documents, embeddings, store
+from app import answering, documents, embeddings, store
 from app.chunking import chunk_pages
 
 load_dotenv()
@@ -73,3 +75,15 @@ def delete_document(name: str):
         # Chunks first: if this fails, the document stays listed and can be retried
         store.delete(saved)
         documents.remove_file(saved)
+
+
+class Question(BaseModel):
+    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
+
+
+@app.post("/ask")
+def ask(body: Question):
+    try:
+        return answering.answer(body.question)
+    except httpx.HTTPError:
+        raise HTTPException(503, "Ollama request failed. Check that it is running")

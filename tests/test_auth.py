@@ -26,3 +26,7 @@ def test_correct_key_is_accepted(client):
 
 def test_delete_needs_a_key():
     assert anonymous.delete("/documents/report").status_code == 401
+
+
+def test_ask_needs_a_key():
+    assert anonymous.post("/ask", json={"question": "Hi"}).status_code == 401
