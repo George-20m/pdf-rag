@@ -1,0 +1,22 @@
+[
+  {"doc": "attention", "question": "How many attention heads does the Transformer use?", "evidence": "h = 8 parallel attention", "expect": [["8", "eight"]]},
+  {"doc": "attention", "question": "How many identical layers are in the Transformer encoder?", "evidence": "stack of N = 6 identical layers", "expect": [["6", "six"]]},
+  {"doc": "attention", "question": "What is the value of dmodel in the Transformer?", "evidence": "of dimension dmodel = 512", "expect": [["512"]]},
+  {"doc": "attention", "question": "Which optimizer was used to train the Transformer?", "evidence": "used the Adam optimizer", "expect": [["adam"]]},
+  {"doc": "attention", "question": "How many warmup steps were used to train the Transformer?", "evidence": "warmup_steps = 4000", "expect": [["4000", "4,000"]]},
+  {"doc": "bert", "question": "What does the name BERT stand for?", "evidence": "Bidirectional Encoder Representations from", "expect": [["bidirectional encoder representations"]]},
+  {"doc": "bert", "question": "What percentage of tokens does BERT mask during pre-training?", "evidence": "mask 15% of", "expect": [["15", "15%"]]},
+  {"doc": "bert", "question": "How many Transformer layers does BERT-Base have?", "evidence": "L=12, H=768", "expect": [["12", "twelve"]]},
+  {"doc": "bert", "question": "Which two text corpora was BERT pre-trained on?", "evidence": "BooksCorpus", "expect": [["bookscorpus"], ["wikipedia"]]},
+  {"doc": "bert", "question": "How large is the WordPiece vocabulary used by BERT?", "evidence": "30,000 token vocabulary", "expect": [["30,000", "30000"]]},
+  {"doc": "rag", "question": "Which retriever does the RAG model use?", "evidence": "Dense Passage Retriever", "expect": [["dense passage retriever", "dpr"]]},
+  {"doc": "rag", "question": "Which pre-trained model is used as the generator in RAG?", "evidence": "BART-large", "expect": [["bart", "bart-large"]]},
+  {"doc": "rag", "question": "How long are the Wikipedia chunks in the RAG document index?", "evidence": "100-word chunks", "expect": [["100", "100-word"]]},
+  {"doc": "rag", "question": "How many documents are in the RAG Wikipedia index?", "evidence": "21M documents", "expect": [["21m", "21 million"]]},
+  {"doc": "rag", "question": "What are the names of the two RAG model formulations?", "evidence": "RAG-Sequence", "expect": [["rag-sequence"], ["rag-token"]]},
+  {"doc": null, "question": "What is the capital of Australia?"},
+  {"doc": null, "question": "How much money did it cost in US dollars to train the Transformer?"},
+  {"doc": null, "question": "What accuracy does BERT reach on the ImageNet dataset?"},
+  {"doc": null, "question": "How do you make a tomato sauce?"},
+  {"doc": null, "question": "Which vector database does this project use?"}
+]

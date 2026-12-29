@@ -1,0 +1,43 @@
+ 1. PASS  How many attention heads does the Transformer use?
+ 2. PASS  How many identical layers are in the Transformer encoder?
+ 3. FAIL  What is the value of dmodel in the Transformer?
+      {'retrieval': True, 'answer': True, 'citation': False}
+      reply: According to attention, page 9 and attention, page 8, the value of dmodel in the Transformer model is 512.
+ 4. FAIL  Which optimizer was used to train the Transformer?
+      {'retrieval': False, 'answer': False, 'citation': False}
+      reply: I couldn't find that in the saved documents.
+ 5. PASS  How many warmup steps were used to train the Transformer?
+ 6. PASS  What does the name BERT stand for?
+ 7. FAIL  What percentage of tokens does BERT mask during pre-training?
+      {'retrieval': False, 'answer': False, 'citation': False}
+      reply: According to bert, page 16, the text states that the numbers in the left part of the table represent the probabilities of specific strategies used during MLM pre-training, with BERT using 80% for masking. However, it does not explicitly state the total percentage of tokens masked, only the probability of a specific strategy being used.
+ 8. PASS  How many Transformer layers does BERT-Base have?
+ 9. PASS  Which two text corpora was BERT pre-trained on?
+10. FAIL  How large is the WordPiece vocabulary used by BERT?
+      {'retrieval': False, 'answer': False, 'citation': False}
+      reply: I couldn't find that in the saved documents.
+11. FAIL  Which retriever does the RAG model use?
+      {'retrieval': True, 'answer': False, 'citation': False}
+      reply: According to rag, page 7, the RAG model uses a dense retriever, which is compared to a word overlap-based BM25 retriever in the study.
+12. FAIL  Which pre-trained model is used as the generator in RAG?
+      {'retrieval': True, 'answer': False, 'citation': False}
+      reply: According to rag, page 1, the pre-trained seq2seq model serves as the parametric memory component in the RAG models. This model is combined with a dense vector index of Wikipedia to form the non-parametric memory for language generation.
+13. PASS  How long are the Wikipedia chunks in the RAG document index?
+14. PASS  How many documents are in the RAG Wikipedia index?
+15. FAIL  What are the names of the two RAG model formulations?
+      {'retrieval': True, 'answer': False, 'citation': False}
+      reply: I couldn't find that in the saved documents.
+16. PASS  What is the capital of Australia?
+17. PASS  How much money did it cost in US dollars to train the Transformer?
+18. PASS  What accuracy does BERT reach on the ImageNet dataset?
+19. PASS  How do you make a tomato sauce?
+20. FAIL  Which vector database does this project use?
+      {}
+      reply: According to rag, page 17, the project uses FAISS for compressing the document index and storing vectors on CPU. The text also mentions using a pre-trained bi-encoder from DPR to build the document index.
+
+Model: qwen3.5:2b
+Retrieval  12/15
+Answer     9/15
+Citation   8/15
+Refusals   4/5
+Overall    12/20
