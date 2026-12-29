@@ -61,3 +61,7 @@ def save(name: str, content: bytes) -> None:
         check_name(name)
         DATA_DIR.mkdir(exist_ok=True)
         (DATA_DIR / f"{name}.pdf").write_bytes(content)
+
+
+def remove_file(name: str) -> None:
+    (DATA_DIR / f"{name}.pdf").unlink(missing_ok=True)

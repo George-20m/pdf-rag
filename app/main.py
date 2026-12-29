@@ -1,11 +1,13 @@
 import os
 import secrets
 
+import httpx
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.security import APIKeyHeader
 
-from app import documents
+from app import documents, embeddings, store
+from app.chunking import chunk_pages
 
 load_dotenv()
 
@@ -40,9 +42,24 @@ def upload_document(name: str = Form(...), file: UploadFile = File(...)):
     # Read one byte past the limit, so oversized files are detected
     content = file.file.read(documents.MAX_BYTES + 1)
     pages, total = documents.extract_pages(content)
+    chunks = chunk_pages(pages)
+
+    # Embed before saving, so an Ollama failure leaves nothing behind
+    try:
+        vectors = embeddings.embed_documents([chunk.text for chunk in chunks])
+    except httpx.HTTPError:
+        raise HTTPException(503, "Ollama request failed. Check that it is running")
+
     documents.save(name, content)
+    try:
+        store.add(name, chunks, vectors)
+    except Exception:
+        documents.remove_file(name)
+        raise
+
     return {
         "name": name,
         "pages": len(pages),
         "skipped_pages": total - len(pages),
+        "chunks": len(chunks),
     }

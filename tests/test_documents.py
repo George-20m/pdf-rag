@@ -56,7 +56,7 @@ def upload(client, name, content):
 def test_upload_then_list(client):
     response = upload(client, "report", make_pdf("Hello", "", "World"))
     assert response.status_code == 201
-    assert response.json() == {"name": "report", "pages": 2, "skipped_pages": 1}
+    assert response.json() == {"name": "report", "pages": 2, "skipped_pages": 1, "chunks": 2}
     assert client.get("/documents").json() == {"documents": ["report"]}
 
 
