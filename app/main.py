@@ -2,8 +2,10 @@ import os
 import secrets
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.security import APIKeyHeader
+
+from app import documents
 
 load_dotenv()
 
@@ -29,4 +31,18 @@ app = FastAPI(
 
 @app.get("/documents")
 def list_documents():
-    return {"documents": []}
+    return {"documents": documents.list_names()}
+
+
+@app.post("/documents", status_code=201)
+def upload_document(name: str = Form(...), file: UploadFile = File(...)):
+    documents.check_name(name)
+    # Read one byte past the limit, so oversized files are detected
+    content = file.file.read(documents.MAX_BYTES + 1)
+    pages, total = documents.extract_pages(content)
+    documents.save(name, content)
+    return {
+        "name": name,
+        "pages": len(pages),
+        "skipped_pages": total - len(pages),
+    }
