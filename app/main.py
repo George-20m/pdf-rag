@@ -1,14 +1,16 @@
 import os
 import secrets
-from typing import Annotated
+from typing import Annotated, Literal
 
 import httpx
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.security import APIKeyHeader
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, SecretStr, StringConstraints
 
-from app import answering, documents, embeddings, store
+from app import answering, documents, embeddings, providers, store
 from app.chunking import chunk_pages
 
 load_dotenv()
@@ -87,3 +89,31 @@ def ask(body: Question):
         return answering.answer(body.question)
     except httpx.HTTPError:
         raise HTTPException(503, "Ollama request failed. Check that it is running")
+
+
+@app.exception_handler(RequestValidationError)
+async def hide_inputs(request, error: RequestValidationError):
+    # FastAPI's default 422 reply repeats what was sent, which could include an API key
+    details = [{key: item[key] for key in ("loc", "msg", "type")} for item in error.errors()]
+    return JSONResponse({"detail": details}, status_code=422)
+
+
+class ProviderSettings(BaseModel):
+    provider: Literal["gemini"]
+    api_key: SecretStr
+
+
+@app.post("/provider")
+def set_provider(body: ProviderSettings):
+    provider = providers.PROVIDERS[body.provider](body.api_key.get_secret_value().strip())
+    try:
+        provider.check()
+    except providers.ProviderError as error:
+        raise HTTPException(400, f"The key test failed: {error}")
+    providers.set_active(provider)
+    return {"provider": provider.name, "model": provider.model}
+
+
+@app.delete("/provider", status_code=204)
+def clear_provider():
+    providers.set_active(None)

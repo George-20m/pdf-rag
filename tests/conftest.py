@@ -5,7 +5,7 @@ os.environ["API_KEY"] = "test-key"
 import pytest
 from fastapi.testclient import TestClient
 
-from app import documents, embeddings
+from app import documents, embeddings, providers
 from app.main import app
 
 
@@ -21,6 +21,14 @@ def fake_embeddings(monkeypatch):
     monkeypatch.setattr(
         embeddings, "_embed", lambda texts: [[1.0, 0.0, 0.0] for _ in texts]
     )
+
+
+@pytest.fixture(autouse=True)
+def no_provider():
+    """Every test starts with the local model."""
+    providers.set_active(None)
+    yield
+    providers.set_active(None)
 
 
 @pytest.fixture

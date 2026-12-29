@@ -1,13 +1,15 @@
 import json
+import logging
 import os
 
 import httpx
 from fastapi import HTTPException
 
-from app import embeddings, store
+from app import embeddings, providers, store
 
 MODEL = os.getenv("ANSWER_MODEL", "qwen3.5:2b")
 TOP_K = 5
+logger = logging.getLogger(__name__)
 NOT_FOUND = "I couldn't find that in the saved documents."
 
 SYSTEM_PROMPT = """You answer questions using only the numbered sources in the user message.
@@ -52,20 +54,34 @@ def _not_found() -> dict:
 
 
 def answer(question: str) -> dict:
+    """Answer with the chosen provider if there is one, otherwise with the local model."""
     matches = store.search(embeddings.embed_question(question), limit=TOP_K)
     if not matches:
-        return _not_found()
+        return {**_not_found(), "model": None}
 
     # JSON keeps PDF text clearly separated from our instructions
     sources = [{"id": i, "text": text} for i, (_, _, text) in enumerate(matches, start=1)]
     content = json.dumps({"sources": sources, "question": question}, ensure_ascii=False)
+
+    provider = providers.get_active()
+    if provider:
+        try:
+            reply = provider.generate(SYSTEM_PROMPT, content, SCHEMA)
+            return {**_build(reply, matches), "model": f"{provider.name}:{provider.model}"}
+        except (providers.ProviderError, HTTPException) as error:
+            logger.warning("%s failed, using the local model: %s", provider.name, error)
+
     reply = _chat(
         [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": content},
         ]
     )
+    return {**_build(reply, matches), "model": f"ollama:{MODEL}"}
 
+
+def _build(reply: str, matches: list[tuple[str, int, str]]) -> dict:
+    """Turn a model reply into our answer, with citations from stored metadata."""
     try:
         data = json.loads(reply)
         found, text, ids = data["found"], data["answer"].strip(), data["sources"]

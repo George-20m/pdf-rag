@@ -31,6 +31,7 @@ def test_answer_cites_name_and_page_from_storage(client, monkeypatch):
         "found": True,
         "answer": "According to report, page 2, Sales were 10.",
         "sources": [{"name": "report", "page": 2}],
+        "model": f"ollama:{answering.MODEL}",
     }
 
 

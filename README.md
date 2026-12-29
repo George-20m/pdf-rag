@@ -1,7 +1,7 @@
 # pdf-rag
 
 A REST API that answers questions across many PDFs and cites the document and page.
-It runs fully on local models, so no document text leaves the machine.
+By default it runs fully on local models. You can switch answering to Gemini with your own key.
 
 **Stack:** Python, FastAPI, ChromaDB, Ollama (`nomic-embed-text`, `qwen3.5:2b`), pypdf, pytest
 
@@ -34,6 +34,8 @@ Every request needs the header `X-API-Key`.
 | GET | `/documents` | List document names |
 | DELETE | `/documents/{name}` | Remove a PDF and its chunks |
 | POST | `/ask` | Ask a question: `{"question": "..."}` |
+| POST | `/provider` | Use Gemini: `{"provider": "gemini", "api_key": "..."}` |
+| DELETE | `/provider` | Go back to the local model |
 
 ```bash
 curl -H "X-API-Key: $KEY" -F name=attention -F file=@attention.pdf http://127.0.0.1:8000/documents
@@ -43,6 +45,9 @@ curl -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
 
 ## Safety and limits
 
+- With a provider set, retrieved PDF text is sent to Google, so use public PDFs only.
+- The provider key is kept in memory, never saved or returned. A restart forgets it.
+- If the provider fails, the local model answers, and the reply says which model was used.
 - Text PDFs only, up to 10 MB and 200 pages. Scanned, encrypted and damaged files are rejected.
 - PDF text is sent to the model as data, separate from the instructions. This lowers prompt injection risk but does not remove it.
 - Single server process only: the upload lock does not work across several workers.
