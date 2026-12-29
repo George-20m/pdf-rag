@@ -50,12 +50,13 @@ def upload_document(name: str = Form(...), file: UploadFile = File(...)):
     except httpx.HTTPError:
         raise HTTPException(503, "Ollama request failed. Check that it is running")
 
-    documents.save(name, content)
-    try:
-        store.add(name, chunks, vectors)
-    except Exception:
-        documents.remove_file(name)
-        raise
+    with documents.lock:
+        documents.save(name, content)
+        try:
+            store.add(name, chunks, vectors)
+        except Exception:
+            documents.remove_file(name)
+            raise
 
     return {
         "name": name,
@@ -63,3 +64,12 @@ def upload_document(name: str = Form(...), file: UploadFile = File(...)):
         "skipped_pages": total - len(pages),
         "chunks": len(chunks),
     }
+
+
+@app.delete("/documents/{name}", status_code=204)
+def delete_document(name: str):
+    with documents.lock:
+        saved = documents.find_name(name)
+        # Chunks first: if this fails, the document stays listed and can be retried
+        store.delete(saved)
+        documents.remove_file(saved)

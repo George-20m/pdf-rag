@@ -22,3 +22,7 @@ def test_correct_key_is_accepted(client):
     response = client.get("/documents")
     assert response.status_code == 200
     assert response.json() == {"documents": []}
+
+
+def test_delete_needs_a_key():
+    assert anonymous.delete("/documents/report").status_code == 401

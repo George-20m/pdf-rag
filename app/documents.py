@@ -11,7 +11,8 @@ MAX_BYTES = 10 * 1024 * 1024
 MAX_PAGES = 200
 NAME_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
-_save_lock = threading.Lock()
+# Held while files and chunks change, so uploads and deletes don't interleave
+lock = threading.RLock()
 
 
 def list_names() -> list[str]:
@@ -57,7 +58,7 @@ def extract_pages(content: bytes) -> tuple[list[tuple[int, str]], int]:
 
 
 def save(name: str, content: bytes) -> None:
-    with _save_lock:
+    with lock:
         check_name(name)
         DATA_DIR.mkdir(exist_ok=True)
         (DATA_DIR / f"{name}.pdf").write_bytes(content)
@@ -65,3 +66,11 @@ def save(name: str, content: bytes) -> None:
 
 def remove_file(name: str) -> None:
     (DATA_DIR / f"{name}.pdf").unlink(missing_ok=True)
+
+
+def find_name(name: str) -> str:
+    """Return the saved spelling of a name, or raise 404."""
+    for saved in list_names():
+        if saved.casefold() == name.casefold():
+            return saved
+    raise HTTPException(404, "Document not found")

@@ -37,3 +37,7 @@ def search(vector: list[float], limit: int = 5) -> list[tuple[str, int, str]]:
         (meta["name"], meta["page"], text)
         for meta, text in zip(result["metadatas"][0], result["documents"][0])
     ]
+
+
+def delete(name: str) -> None:
+    _collection().delete(where={"name": name})
