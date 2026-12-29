@@ -63,7 +63,7 @@ Sending more chunks improved retrieval and answers but not the overall score, so
 
 Known weaknesses:
 
-- The small answer model misses facts that were retrieved, or cites an unexpected page.
+- The small answer model sometimes misses retrieved facts, or cites a page that does not support its answer.
 - Meaning-based search never ranked the Adam optimizer passage in the top 20.
 - The scorer expects pages containing one exact phrase, so it may reject other valid pages.
 
