@@ -46,6 +46,10 @@ class GeminiProvider:
             raise ProviderError("Gemini returned no text")
         return text
 
+    def key_hint(self) -> str:
+        """Enough to recognise the key, without revealing it."""
+        return "..." + self._api_key[-4:] if len(self._api_key) >= 12 else "..."
+
     def check(self) -> None:
         """Make a tiny call, to prove the key works."""
         schema = {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]}

@@ -117,3 +117,12 @@ def set_provider(body: ProviderSettings):
 @app.delete("/provider", status_code=204)
 def clear_provider():
     providers.set_active(None)
+
+
+@app.get("/provider")
+def list_providers():
+    provider = providers.get_active()
+    if not provider:
+        return {"providers": []}
+    info = {"provider": provider.name, "model": provider.model, "key": provider.key_hint()}
+    return {"providers": [info]}

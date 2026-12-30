@@ -16,6 +16,9 @@ class FakeProvider:
     def __init__(self, api_key):
         pass
 
+    def key_hint(self):
+        return "...-key"
+
     def check(self):
         if not self.works:
             raise providers.ProviderError("Gemini returned HTTP 400")
@@ -100,3 +103,14 @@ def test_provider_needs_our_api_key(client):
 
     assert set_key(client).status_code == 401
     assert client.delete("/provider").status_code == 401
+
+
+def test_get_shows_only_a_hint_of_the_key(client):
+    assert client.get("/provider").json() == {"providers": []}
+    set_key(client)
+    response = client.get("/provider")
+
+    assert response.json() == {
+        "providers": [{"provider": "gemini", "model": "fake-model", "key": "...-key"}]
+    }
+    assert KEY not in response.text

@@ -70,3 +70,8 @@ def test_check_raises_for_a_bad_key(monkeypatch):
 
 def test_repr_hides_the_key():
     assert KEY not in repr(GeminiProvider(KEY))
+
+
+def test_key_hint_shows_at_most_the_last_four_characters():
+    assert GeminiProvider(KEY).key_hint() == "...-key"
+    assert GeminiProvider("short").key_hint() == "..."

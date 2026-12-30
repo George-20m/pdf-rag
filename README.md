@@ -35,6 +35,7 @@ Every request needs the header `X-API-Key`.
 | DELETE | `/documents/{name}` | Remove a PDF and its chunks |
 | POST | `/ask` | Ask a question: `{"question": "..."}` |
 | POST | `/provider` | Use Gemini: `{"provider": "gemini", "api_key": "..."}` |
+| GET | `/provider` | Show the active provider and the last 4 characters of its key |
 | DELETE | `/provider` | Go back to the local model |
 
 ```bash
